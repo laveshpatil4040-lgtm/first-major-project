@@ -1,0 +1,1672 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Career Recommendation System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg1: #0f172a;
+            --bg2: #1e293b;
+            --bg3: #111827;
+            --card: rgba(255, 255, 255, 0.12);
+            --card-strong: rgba(255, 255, 255, 0.16);
+            --border: rgba(255, 255, 255, 0.18);
+            --text: #f8fafc;
+            --muted: #cbd5e1;
+            --accent: #38bdf8;
+            --accent-dark: #0ea5e9;
+            --green: #22c55e;
+            --green-dark: #16a34a;
+            --yellow: #f59e0b;
+            --red: #fb7185;
+            --purple: #8b5cf6;
+            --shadow: 0 20px 60px rgba(0, 0, 0, 0.28);
+        }
+        .chatbot-toggle {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    width: 62px;
+    height: 62px;
+    border: none;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #38bdf8, #0ea5e9);
+    color: white;
+    font-size: 1.5rem;
+    cursor: pointer;
+    box-shadow: 0 16px 30px rgba(14, 165, 233, 0.35);
+    z-index: 1000;
+    transition: 0.25s ease;
+}
+
+.chatbot-toggle:hover {
+    transform: translateY(-3px) scale(1.03);
+}
+
+.chatbot-box {
+    position: fixed;
+    right: 24px;
+    bottom: 98px;
+    width: 360px;
+    max-width: calc(100vw - 30px);
+    height: 520px;
+    display: none;
+    flex-direction: column;
+    background: rgba(15, 23, 42, 0.96);
+    border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 24px;
+    overflow: hidden;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.42);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    z-index: 1000;
+}
+
+.chatbot-box.active {
+    display: flex;
+}
+
+.chatbot-header {
+    padding: 16px 18px;
+    background: rgba(56, 189, 248, 0.14);
+    border-bottom: 1px solid rgba(255,255,255,0.10);
+    display: flex;
+    justify-content: space-between;
+    align-items: start;
+    gap: 12px;
+}
+
+.chatbot-header h3 {
+    margin: 0 0 4px 0;
+    font-size: 1.05rem;
+    color: #ffffff;
+}
+
+.chatbot-header p {
+    margin: 0;
+    font-size: 0.82rem;
+    color: #cbd5e1;
+    line-height: 1.5;
+}
+
+.chatbot-close {
+    border: none;
+    background: rgba(255,255,255,0.08);
+    color: white;
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 1.2rem;
+}
+
+.chatbot-messages {
+    flex: 1;
+    padding: 16px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    background:
+        radial-gradient(circle at top left, rgba(56, 189, 248, 0.08), transparent 22%),
+        rgba(2, 6, 23, 0.35);
+}
+
+.bot-message,
+.user-message {
+    max-width: 85%;
+    padding: 12px 14px;
+    border-radius: 16px;
+    line-height: 1.6;
+    font-size: 0.95rem;
+    word-wrap: break-word;
+}
+
+.bot-message {
+    align-self: flex-start;
+    background: rgba(255,255,255,0.10);
+    color: #e2e8f0;
+    border: 1px solid rgba(255,255,255,0.08);
+}
+
+.user-message {
+    align-self: flex-end;
+    background: linear-gradient(135deg, #38bdf8, #0ea5e9);
+    color: white;
+}
+
+.chatbot-input-area {
+    display: flex;
+    gap: 10px;
+    padding: 14px;
+    border-top: 1px solid rgba(255,255,255,0.10);
+    background: rgba(15, 23, 42, 0.92);
+}
+
+.chatbot-input-area input {
+    flex: 1;
+    border: 1px solid rgba(255,255,255,0.14);
+    background: rgba(255,255,255,0.08);
+    color: white;
+    border-radius: 14px;
+    padding: 12px 14px;
+    outline: none;
+}
+
+.chatbot-input-area input::placeholder {
+    color: #cbd5e1;
+}
+
+.chatbot-input-area input:focus {
+    border-color: rgba(56, 189, 248, 0.9);
+    box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.14);
+}
+
+.chatbot-input-area button {
+    border: none;
+    padding: 12px 16px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #22c55e, #16a34a);
+    color: white;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.typing-message {
+    align-self: flex-start;
+    background: rgba(255,255,255,0.10);
+    color: #cbd5e1;
+    border: 1px solid rgba(255,255,255,0.08);
+    padding: 12px 14px;
+    border-radius: 16px;
+    font-size: 0.92rem;
+}
+
+@media (max-width: 600px) {
+    .chatbot-box {
+        right: 12px;
+        left: 12px;
+        bottom: 84px;
+        width: auto;
+        height: 68vh;
+    }
+
+    .chatbot-toggle {
+        right: 14px;
+        bottom: 14px;
+    }
+}
+
+        body {
+            min-height: 100vh;
+            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+            color: var(--text);
+            background:
+                radial-gradient(circle at top left, rgba(56, 189, 248, 0.18), transparent 28%),
+                radial-gradient(circle at bottom right, rgba(34, 197, 94, 0.14), transparent 24%),
+                linear-gradient(135deg, var(--bg1), var(--bg2), var(--bg3));
+            padding: 20px;
+            scroll-behavior: smooth;
+        }
+
+        ::-webkit-scrollbar {
+            width: 10px;
+            height: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.55);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(56, 189, 248, 0.45);
+            border-radius: 999px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(56, 189, 248, 0.62);
+        }
+
+        .container {
+            max-width: 1260px;
+            margin: 0 auto;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 24px;
+            padding: 18px 22px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            box-shadow: var(--shadow);
+        }
+
+        .brand h1 {
+            font-size: 1.7rem;
+            margin-bottom: 4px;
+        }
+
+        .brand p {
+            color: var(--muted);
+            font-size: 0.95rem;
+        }
+
+        .user-area {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .welcome-badge {
+            padding: 10px 16px;
+            background: rgba(56, 189, 248, 0.15);
+            border: 1px solid rgba(56, 189, 248, 0.30);
+            border-radius: 999px;
+            color: #e0f2fe;
+            font-weight: 700;
+        }
+
+        .logout-btn {
+            text-decoration: none;
+            color: white;
+            padding: 11px 16px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            font-weight: 700;
+            transition: 0.25s ease;
+            box-shadow: 0 12px 24px rgba(220, 38, 38, 0.22);
+        }
+
+        .logout-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .hero {
+            display: grid;
+            grid-template-columns: 1.15fr 0.85fr;
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        .hero-left,
+        .hero-right,
+        .form-card,
+        .result-card,
+        .footer-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 28px;
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            box-shadow: var(--shadow);
+            transition: transform 0.2s ease, border-color 0.2s ease;
+        }
+
+        .hero-left:hover,
+        .hero-right:hover,
+        .form-card:hover,
+        .result-card:hover {
+            transform: translateY(-2px);
+            border-color: rgba(125, 211, 252, 0.34);
+        }
+
+        .hero-left {
+            padding: 34px;
+        }
+
+        .hero-left .tag {
+            display: inline-block;
+            padding: 10px 16px;
+            border-radius: 999px;
+            margin-bottom: 18px;
+            background: rgba(34, 197, 94, 0.14);
+            border: 1px solid rgba(34, 197, 94, 0.28);
+            color: #ecfdf5;
+            font-weight: 700;
+        }
+
+        .hero-left h2 {
+            font-size: clamp(2rem, 4vw, 3.4rem);
+            line-height: 1.15;
+            margin-bottom: 14px;
+        }
+
+        .hero-left p {
+            color: var(--muted);
+            line-height: 1.8;
+            max-width: 700px;
+            margin-bottom: 20px;
+        }
+
+        .hero-points {
+            display: grid;
+            gap: 12px;
+        }
+
+        .hero-point {
+            padding: 14px 16px;
+            border-radius: 18px;
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.10);
+            color: #e2e8f0;
+        }
+
+        .hero-right {
+            padding: 28px;
+            display: grid;
+            gap: 16px;
+            align-content: center;
+        }
+
+        .mini-stat {
+            padding: 18px;
+            border-radius: 20px;
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.10);
+        }
+
+        .mini-stat h3 {
+            font-size: 0.95rem;
+            color: var(--muted);
+            margin-bottom: 8px;
+        }
+
+        .mini-stat p {
+            font-size: 1.35rem;
+            font-weight: 800;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1.05fr 0.95fr;
+            gap: 24px;
+            align-items: start;
+        }
+
+        .form-card {
+            padding: 28px;
+        }
+
+        .result-card {
+            padding: 28px;
+            position: sticky;
+            top: 20px;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            margin-bottom: 8px;
+        }
+
+        .section-sub {
+            color: var(--muted);
+            line-height: 1.7;
+            margin-bottom: 24px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .field label {
+            margin-bottom: 8px;
+            font-weight: 700;
+            color: #e2e8f0;
+        }
+
+        .field input,
+        .field select,
+        .field textarea {
+            width: 100%;
+            padding: 14px 14px;
+            border-radius: 16px;
+            border: 1px solid rgba(255,255,255,0.16);
+            background: rgba(255,255,255,0.10);
+            color: white;
+            outline: none;
+            transition: 0.25s ease;
+            font-size: 0.96rem;
+        }
+
+        .field select {
+            appearance: none;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+        }
+
+        .field select option {
+            background: #1e293b;
+            color: #ffffff;
+        }
+
+        .field textarea {
+            min-height: 110px;
+            resize: vertical;
+        }
+
+        .field input::placeholder,
+        .field textarea::placeholder {
+            color: #cbd5e1;
+        }
+
+        .field input:focus,
+        .field select:focus,
+        .field textarea:focus {
+            border-color: rgba(56, 189, 248, 0.9);
+            box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.16);
+        }
+
+        .rating-help {
+            color: #cbd5e1;
+            font-size: 0.86rem;
+            margin-top: 6px;
+            line-height: 1.5;
+        }
+
+        .btn-primary {
+            margin-top: 10px;
+            width: 100%;
+            border: none;
+            padding: 16px 18px;
+            border-radius: 16px;
+            background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+            color: white;
+            font-size: 1rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: 0.25s ease;
+            box-shadow: 0 14px 28px rgba(14, 165, 233, 0.28);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .placeholder-box {
+            padding: 24px;
+            border-radius: 22px;
+            background: rgba(255,255,255,0.07);
+            border: 1px dashed rgba(255,255,255,0.18);
+            color: #cbd5e1;
+            line-height: 1.8;
+        }
+
+        .result-block {
+            margin-bottom: 22px;
+            padding: 18px;
+            border-radius: 22px;
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.10);
+        }
+
+        .result-block h3 {
+            margin-bottom: 12px;
+            font-size: 1rem;
+            color: #e2e8f0;
+        }
+
+        .career-name {
+            font-size: 2rem;
+            font-weight: 900;
+            color: #7dd3fc;
+            margin-bottom: 8px;
+        }
+
+        .confidence {
+            display: inline-block;
+            padding: 10px 14px;
+            border-radius: 999px;
+            background: rgba(34, 197, 94, 0.15);
+            border: 1px solid rgba(34, 197, 94, 0.28);
+            color: #ecfdf5;
+            font-weight: 700;
+        }
+
+        .top-list {
+            display: grid;
+            gap: 10px;
+        }
+
+        .top-item {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 12px 14px;
+            border-radius: 14px;
+            background: rgba(255,255,255,0.08);
+        }
+
+        .chip-wrap {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .recommend-chip {
+            border: none;
+            padding: 11px 14px;
+            border-radius: 999px;
+            background: rgba(139, 92, 246, 0.18);
+            border: 1px solid rgba(139, 92, 246, 0.28);
+            color: #ede9fe;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.25s ease;
+        }
+
+        .recommend-chip:hover {
+            transform: translateY(-2px);
+            background: rgba(139, 92, 246, 0.24);
+        }
+
+        .notice {
+            margin-top: 10px;
+            color: #bfdbfe;
+            font-size: 0.92rem;
+            line-height: 1.6;
+        }
+
+        .footer-card {
+            margin-top: 24px;
+            padding: 20px 24px;
+            text-align: center;
+            color: var(--muted);
+            line-height: 1.7;
+        }
+
+        .footer-card strong {
+            color: white;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(2, 6, 23, 0.72);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            z-index: 999;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal-box {
+            width: 100%;
+            max-width: 760px;
+            max-height: 88vh;
+            overflow-y: auto;
+            background: #0f172a;
+            border: 1px solid rgba(255,255,255,0.14);
+            border-radius: 24px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.4);
+            padding: 24px;
+        }
+
+        .modal-top {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            align-items: start;
+            margin-bottom: 18px;
+        }
+
+        .modal-top h2 {
+            font-size: 1.6rem;
+            margin-bottom: 6px;
+        }
+
+        .modal-top p {
+            color: var(--muted);
+            line-height: 1.6;
+        }
+
+        .close-btn {
+            border: none;
+            background: rgba(255,255,255,0.08);
+            color: white;
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 1.3rem;
+        }
+
+        .modal-section {
+            margin-top: 18px;
+            padding: 18px;
+            border-radius: 18px;
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .modal-section h3 {
+            margin-bottom: 10px;
+            color: #e2e8f0;
+        }
+
+        .modal-list {
+            display: grid;
+            gap: 10px;
+            color: #dbeafe;
+        }
+
+        .modal-list a {
+            color: #7dd3fc;
+            text-decoration: none;
+            word-break: break-word;
+        }
+
+        .modal-list a:hover {
+            text-decoration: underline;
+        }
+
+        .empty-note {
+            padding: 12px 14px;
+            border-radius: 14px;
+            background: rgba(245, 158, 11, 0.14);
+            border: 1px solid rgba(245, 158, 11, 0.30);
+            color: #fef3c7;
+            margin-top: 12px;
+            line-height: 1.6;
+        }
+
+        .error-box {
+            padding: 16px;
+            border-radius: 18px;
+            background: rgba(251, 113, 133, 0.12);
+            border: 1px solid rgba(251, 113, 133, 0.26);
+            color: #ffe4e6;
+            line-height: 1.7;
+        }
+
+        @media (max-width: 1050px) {
+            .hero,
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .result-card {
+                position: static;
+            }
+        }
+
+        @media (max-width: 720px) {
+            .topbar {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .hero-left,
+            .hero-right,
+            .form-card,
+            .result-card {
+                padding: 20px;
+                border-radius: 22px;
+            }
+
+            .career-name {
+                font-size: 1.6rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="topbar">
+            <div class="brand">
+                <h1>Career Recommendation System</h1>
+                <p>AI-powered guidance for students to explore the right path with better clarity.</p>
+            </div>
+
+            <div class="user-area">
+                <div class="welcome-badge">Welcome, {{ user_name }}</div>
+                <a href="/logout" class="logout-btn">Logout</a>
+            </div>
+        </div>
+
+        <section class="hero">
+            <div class="hero-left">
+                <div class="tag">Student-Friendly Career Guidance</div>
+                <h2>Discover your best-fit career and what to improve next</h2>
+                <p>
+                    Fill only the important details, get a predicted career path, and click on recommendations
+                    to see courses, YouTube resources, project ideas, and internship guidance.
+                </p>
+
+                <div class="hero-points">
+                    <div class="hero-point">Get top role predictions from your profile.</div>
+                    <div class="hero-point">See clickable recommendations for skill improvement.</div>
+                    <div class="hero-point">If projects or internships are zero, get practical suggestions instantly.</div>
+                </div>
+            </div>
+
+            <div class="hero-right">
+                <div class="mini-stat">
+                    <h3>Rating style used in this form</h3>
+                    <p>Poor, Average, Good, Great, Best</p>
+                </div>
+                <div class="mini-stat">
+                    <h3>Extra learning support</h3>
+                    <p>Courses, YouTube, projects, internships</p>
+                </div>
+                <div class="mini-stat">
+                    <h3>Best for</h3>
+                    <p>12th, diploma, and early college students</p>
+                </div>
+            </div>
+        </section>
+
+        <div class="main-grid">
+            <div class="form-card">
+                <h2 class="section-title">Enter Your Details</h2>
+                <p class="section-sub">
+                    Keep the form simple, choose your ratings using labels, and let the system suggest the best career direction.
+                </p>
+
+                <form id="careerForm">
+                    <div class="form-grid">
+                        <div class="field">
+                            <label for="current_stage">Current Stage</label>
+                            <select id="current_stage" name="current_stage">
+                                <option value="Pursuing_12th">Pursuing 12th</option>
+                                <option value="Completed_12th">Completed 12th</option>
+                                <option value="Pursuing_Diploma" selected>Pursuing Diploma</option>
+                                <option value="Completed_Diploma">Completed Diploma</option>
+                                <option value="Pursuing_Graduation">Pursuing Graduation</option>
+                            </select>
+                        </div>
+
+                        <div class="field">
+                            <label for="current_course_or_class">Course / Class</label>
+                            <select id="current_course_or_class" name="current_course_or_class">
+                                <option value="12th_Science">12th Science</option>
+                                <option value="12th_Commerce">12th Commerce</option>
+                                <option value="12th_Arts">12th Arts</option>
+                                <option value="Diploma_CSE" selected>Diploma CSE</option>
+                                <option value="Diploma_IT">Diploma IT</option>
+                                <option value="BCA">BCA</option>
+                                <option value="BTech_CSE">BTech CSE</option>
+                            </select>
+                        </div>
+
+                        <div class="field">
+                            <label for="age">Age</label>
+                            <input type="number" id="age" name="age" min="15" max="35" value="18" required />
+                        </div>
+
+                        <div class="field">
+                            <label for="gender">Gender</label>
+                            <select id="gender" name="gender">
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+
+                        <div class="field">
+                            <label for="tenth_percentage">10th Percentage</label>
+                            <input type="number" id="tenth_percentage" name="tenth_percentage" min="0" max="100" value="70" />
+                        </div>
+
+                        <div class="field">
+                            <label for="twelfth_or_diploma_percentage">12th / Diploma Percentage</label>
+                            <input type="number" id="twelfth_or_diploma_percentage" name="twelfth_or_diploma_percentage" min="0" max="100" value="0" />
+                            <div class="rating-help">If result is not out yet, you can keep it as 0.</div>
+                        </div>
+
+                        <div class="field">
+                            <label for="programming_score">Programming Level</label>
+                            <select id="programming_score" name="programming_score">
+                                <option value="1">Poor</option>
+                                <option value="3">Average</option>
+                                <option value="5" selected>Good</option>
+                                <option value="7">Great</option>
+                                <option value="9">Best</option>
+                            </select>
+                        </div>
+
+                        <div class="field">
+                            <label for="communication_score">Communication Level</label>
+                            <select id="communication_score" name="communication_score">
+                                <option value="1">Poor</option>
+                                <option value="3">Average</option>
+                                <option value="5" selected>Good</option>
+                                <option value="7">Great</option>
+                                <option value="9">Best</option>
+                            </select>
+                        </div>
+
+                        <div class="field">
+                            <label for="logical_reasoning_score">Logical Reasoning</label>
+                            <select id="logical_reasoning_score" name="logical_reasoning_score">
+                                <option value="1">Poor</option>
+                                <option value="3">Average</option>
+                                <option value="5" selected>Good</option>
+                                <option value="7">Great</option>
+                                <option value="9">Best</option>
+                            </select>
+                        </div>
+
+                        <div class="field">
+                            <label for="problem_solving_score">Problem Solving</label>
+                            <select id="problem_solving_score" name="problem_solving_score">
+                                <option value="1">Poor</option>
+                                <option value="3">Average</option>
+                                <option value="5" selected>Good</option>
+                                <option value="7">Great</option>
+                                <option value="9">Best</option>
+                            </select>
+                        </div>
+
+                        <div class="field">
+                            <label for="coding_interest">Coding Interest</label>
+                            <select id="coding_interest" name="coding_interest">
+                                <option value="1">Poor</option>
+                                <option value="3">Average</option>
+                                <option value="5" selected>Good</option>
+                                <option value="7">Great</option>
+                                <option value="9">Best</option>
+                            </select>
+                        </div>
+
+                        <div class="field">
+                            <label for="design_interest">Design Interest</label>
+                            <select id="design_interest" name="design_interest">
+                                <option value="1">Poor</option>
+                                <option value="3">Average</option>
+                                <option value="5" selected>Good</option>
+                                <option value="7">Great</option>
+                                <option value="9">Best</option>
+                            </select>
+                        </div>
+
+                        <div class="field">
+                            <label for="management_interest">Management Interest</label>
+                            <select id="management_interest" name="management_interest">
+                                <option value="1">Poor</option>
+                                <option value="3">Average</option>
+                                <option value="5" selected>Good</option>
+                                <option value="7">Great</option>
+                                <option value="9">Best</option>
+                            </select>
+                        </div>
+
+                        <div class="field">
+                            <label for="preferred_work_type">Preferred Work Type</label>
+                            <select id="preferred_work_type" name="preferred_work_type">
+                                <option value="Software Development" selected>Software Development</option>
+                                <option value="Data Analysis">Data Analysis</option>
+                                <option value="Design">Design</option>
+                                <option value="Management">Management</option>
+                                <option value="Research">Research</option>
+                            </select>
+                        </div>
+
+                        <div class="field">
+                            <label for="preferred_subroles">Preferred Subrole</label>
+                            <select id="preferred_subroles" name="preferred_subroles">
+                                <option value="Web Developer" selected>Web Developer</option>
+                                <option value="Backend Developer">Backend Developer</option>
+                                <option value="Data Analyst">Data Analyst</option>
+                                <option value="Data Scientist">Data Scientist</option>
+                                <option value="UI/UX Designer">UI/UX Designer</option>
+                            </select>
+                        </div>
+
+                        <div class="field">
+                            <label for="project_count">Projects Done</label>
+                            <select id="project_count" name="project_count">
+                                <option value="0" selected>0</option>
+                                <option value="1">1</option>
+                                <option value="2">2</option>
+                                <option value="3">3</option>
+                                <option value="4">4+</option>
+                            </select>
+                        </div>
+
+                        <div class="field">
+                            <label for="internship_experience">Internship Experience</label>
+                            <select id="internship_experience" name="internship_experience">
+                                <option value="0" selected>0</option>
+                                <option value="1">1</option>
+                                <option value="2">2</option>
+                                <option value="3">3+</option>
+                            </select>
+                        </div>
+
+                        <div class="field">
+                            <label for="certifications_count">Certifications</label>
+                            <select id="certifications_count" name="certifications_count">
+                                <option value="0">0</option>
+                                <option value="1">1</option>
+                                <option value="2" selected>2</option>
+                                <option value="3">3</option>
+                                <option value="4">4+</option>
+                            </select>
+                        </div>
+
+                        <div class="field">
+                            <label for="favorite_subject">Favorite Subject</label>
+                            <input type="text" id="favorite_subject" name="favorite_subject" value="Programming" placeholder="Example: Programming" />
+                        </div>
+
+                        <div class="field full-width">
+                            <label for="current_skills">Current Skills</label>
+                            <textarea id="current_skills" name="current_skills" placeholder="Example: HTML, CSS, Python basics, SQL">Basic Computer Knowledge</textarea>
+                        </div>
+
+                        <div class="full-width">
+                            <button type="submit" id="submitBtn" class="btn-primary">Get Career Recommendation</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <div class="result-card">
+                <h2 class="section-title">Your Result</h2>
+                <p class="section-sub">Prediction, confidence, top matches, and clickable growth recommendations will appear here.</p>
+
+                <div id="resultArea" class="placeholder-box">
+                    Submit the form to see your best-fit career path and next-step recommendations.
+                </div>
+            </div>
+        </div>
+
+        <div class="footer-card">
+            <strong>Note:</strong> This platform is for educational guidance and project use. Final career decisions should also consider your interests, mentors, and real-world exploration.
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="resourceModal">
+        <div class="modal-box">
+            <div class="modal-top">
+                <div>
+                    <h2 id="modalTitle">Learning Resources</h2>
+                    <p id="modalSubtitle">Courses, YouTube, and practical steps to improve this area.</p>
+                </div>
+                <button class="close-btn" id="closeModalBtn">&times;</button>
+            </div>
+
+            <div class="modal-section">
+                <h3>Courses / Learning Platforms</h3>
+                <div class="modal-list" id="modalCourses"></div>
+            </div>
+
+            <div class="modal-section">
+                <h3>YouTube Resources</h3>
+                <div class="modal-list" id="modalYoutube"></div>
+            </div>
+
+            <div class="modal-section">
+                <h3>Practice / Next Steps</h3>
+                <div class="modal-list" id="modalSteps"></div>
+            </div>
+        </div>
+    </div>
+    <!-- Chatbot Toggle Button -->
+<button id="chatbotToggle" class="chatbot-toggle">💬</button>
+
+<!-- Chatbot Box -->
+<div id="chatbotBox" class="chatbot-box">
+    <div class="chatbot-header">
+        <div>
+            <h3>Career Assistant</h3>
+            <p>Ask about careers, skills, projects, internships</p>
+        </div>
+        <button id="closeChatbot" class="chatbot-close">&times;</button>
+    </div>
+
+    <div id="chatMessages" class="chatbot-messages">
+        <div class="bot-message">
+            Hi! I am your career assistant. Ask me things like:
+            <br><br>
+            - Which skill should I improve?<br>
+            - How to get internship?<br>
+            - Best projects for web development?
+        </div>
+    </div>
+
+    <div class="chatbot-input-area">
+        <input
+            type="text"
+            id="chatInput"
+            placeholder="Type your message..."
+            autocomplete="off"
+        />
+        <button id="sendChatBtn">Send</button>
+    </div>
+</div>
+
+    <script>
+        
+        const careerForm = document.getElementById("careerForm");
+        const resultArea = document.getElementById("resultArea");
+        const submitBtn = document.getElementById("submitBtn");
+
+        const resourceModal = document.getElementById("resourceModal");
+        const closeModalBtn = document.getElementById("closeModalBtn");
+        const modalTitle = document.getElementById("modalTitle");
+        const modalSubtitle = document.getElementById("modalSubtitle");
+        const modalCourses = document.getElementById("modalCourses");
+        const modalYoutube = document.getElementById("modalYoutube");
+        const modalSteps = document.getElementById("modalSteps");
+
+        const resourceData = {
+            "Python": {
+                subtitle: "Build Python foundations for software, data, and automation roles.",
+                courses: [
+                    { text: "freeCodeCamp - Scientific Computing with Python", link: "https://www.freecodecamp.org/learn/scientific-computing-with-python/" },
+                    { text: "Coursera - Python for Everybody", link: "https://www.coursera.org/specializations/python" },
+                    { text: "W3Schools Python Tutorial", link: "https://www.w3schools.com/python/" }
+                ],
+                youtube: [
+                    { text: "CodeWithHarry Python Playlist", link: "https://www.youtube.com/results?search_query=codewithharry+python+playlist" },
+                    { text: "Apna College Python", link: "https://www.youtube.com/results?search_query=apna+college+python" },
+                    { text: "freeCodeCamp Python Full Course", link: "https://www.youtube.com/results?search_query=freecodecamp+python+full+course" }
+                ],
+                steps: [
+                    "Complete Python basics: variables, loops, functions, lists, dictionaries.",
+                    "Practice 20 to 30 beginner problems.",
+                    "Build small projects like calculator, to-do app, or student record system."
+                ]
+            },
+            "SQL": {
+                subtitle: "Develop database skills useful in analyst and backend roles.",
+                courses: [
+                    { text: "SQLBolt", link: "https://sqlbolt.com/" },
+                    { text: "Mode SQL Tutorial", link: "https://mode.com/sql-tutorial/" },
+                    { text: "W3Schools SQL Tutorial", link: "https://www.w3schools.com/sql/" }
+                ],
+                youtube: [
+                    { text: "Alex The Analyst SQL", link: "https://www.youtube.com/results?search_query=alex+the+analyst+sql" },
+                    { text: "Apna College SQL", link: "https://www.youtube.com/results?search_query=apna+college+sql" },
+                    { text: "freeCodeCamp SQL Full Course", link: "https://www.youtube.com/results?search_query=freecodecamp+sql+full+course" }
+                ],
+                steps: [
+                    "Learn SELECT, WHERE, GROUP BY, JOIN, and subqueries.",
+                    "Practice queries on student or sales datasets.",
+                    "Add SQL to one project and write 10 useful queries."
+                ]
+            },
+            "Communication": {
+                subtitle: "Improve speaking, confidence, and interview communication.",
+                courses: [
+                    { text: "Coursera - Improving Communication Skills", link: "https://www.coursera.org/learn/wharton-communication-skills" },
+                    { text: "Great Learning communication courses", link: "https://www.mygreatlearning.com/academy" },
+                    { text: "LinkedIn Learning communication topics", link: "https://www.linkedin.com/learning/" }
+                ],
+                youtube: [
+                    { text: "Communication skills YouTube search", link: "https://www.youtube.com/results?search_query=communication+skills+for+students" },
+                    { text: "Interview communication tips", link: "https://www.youtube.com/results?search_query=interview+communication+skills" },
+                    { text: "English speaking practice", link: "https://www.youtube.com/results?search_query=english+speaking+practice+for+students" }
+                ],
+                steps: [
+                    "Speak for 2 minutes daily on one topic.",
+                    "Practice self-introduction and mock interview answers.",
+                    "Join presentations, viva practice, or group discussions."
+                ]
+            },
+            "Projects": {
+                subtitle: "Projects prove your skills even before internships.",
+                courses: [
+                    { text: "freeCodeCamp project-based learning", link: "https://www.freecodecamp.org/" },
+                    { text: "GeeksforGeeks project ideas", link: "https://www.geeksforgeeks.org/python-projects-beginner-to-advanced/" },
+                    { text: "GitHub student project inspiration", link: "https://github.com/topics/student-project" }
+                ],
+                youtube: [
+                    { text: "Python project ideas", link: "https://www.youtube.com/results?search_query=python+beginner+projects" },
+                    { text: "Web development projects", link: "https://www.youtube.com/results?search_query=web+development+projects+for+students" },
+                    { text: "Data analyst projects", link: "https://www.youtube.com/results?search_query=data+analyst+projects+for+beginners" }
+                ],
+                steps: [
+                    "Start with one mini project and one resume-ready project.",
+                    "Upload your code to GitHub with screenshots and short description.",
+                    "Choose projects related to your target role like web, data, or ML."
+                ]
+            },
+            "Internships": {
+                subtitle: "Internships can begin with small remote or virtual opportunities.",
+                courses: [
+                    { text: "Internshala student guide", link: "https://internshala.com/" },
+                    { text: "LinkedIn job and internship section", link: "https://www.linkedin.com/jobs/" },
+                    { text: "Naukri internships and fresher roles", link: "https://www.naukri.com/" }
+                ],
+                youtube: [
+                    { text: "How to get internship as student", link: "https://www.youtube.com/results?search_query=how+to+get+internship+as+a+student" },
+                    { text: "LinkedIn profile for internships", link: "https://www.youtube.com/results?search_query=linkedin+profile+for+internship" },
+                    { text: "Internshala guide", link: "https://www.youtube.com/results?search_query=internshala+how+to+apply" }
+                ],
+                steps: [
+                    "Create a one-page resume and LinkedIn profile.",
+                    "Apply to 5 to 10 internships every week.",
+                    "Use projects and certifications to support applications if experience is zero."
+                ]
+            },
+            "JavaScript": {
+                subtitle: "Essential for frontend and full-stack roles.",
+                courses: [
+                    { text: "javascript.info", link: "https://javascript.info/" },
+                    { text: "freeCodeCamp JavaScript Algorithms", link: "https://www.freecodecamp.org/learn/javascript-algorithms-and-data-structures-v8/" },
+                    { text: "W3Schools JavaScript", link: "https://www.w3schools.com/js/" }
+                ],
+                youtube: [
+                    { text: "Namaste JavaScript", link: "https://www.youtube.com/results?search_query=namaste+javascript" },
+                    { text: "CodeWithHarry JavaScript", link: "https://www.youtube.com/results?search_query=codewithharry+javascript" },
+                    { text: "Apna College JavaScript", link: "https://www.youtube.com/results?search_query=apna+college+javascript" }
+                ],
+                steps: [
+                    "Learn DOM, events, arrays, objects, and functions well.",
+                    "Build interactive pages like quiz app or weather app.",
+                    "Use JavaScript in at least 2 frontend projects."
+                ]
+            },
+            "HTML/CSS": {
+                subtitle: "Start here for web development basics.",
+                courses: [
+                    { text: "freeCodeCamp Responsive Web Design", link: "https://www.freecodecamp.org/learn/2022/responsive-web-design/" },
+                    { text: "MDN HTML Guides", link: "https://developer.mozilla.org/en-US/docs/Learn/HTML" },
+                    { text: "MDN CSS Guides", link: "https://developer.mozilla.org/en-US/docs/Learn/CSS" }
+                ],
+                youtube: [
+                    { text: "HTML CSS full course", link: "https://www.youtube.com/results?search_query=html+css+full+course" },
+                    { text: "CodeWithHarry HTML CSS", link: "https://www.youtube.com/results?search_query=codewithharry+html+css" },
+                    { text: "Thapa Technical HTML CSS", link: "https://www.youtube.com/results?search_query=thapa+technical+html+css" }
+                ],
+                steps: [
+                    "Build clean responsive pages using flexbox and grid.",
+                    "Recreate 2 good landing pages for practice.",
+                    "Learn forms, cards, sections, navbar, and media queries."
+                ]
+            },
+            "React": {
+                subtitle: "Useful for modern frontend roles.",
+                courses: [
+                    { text: "React official docs", link: "https://react.dev/learn" },
+                    { text: "Scrimba Learn React", link: "https://scrimba.com/learn/learnreact" },
+                    { text: "freeCodeCamp Front End Libraries", link: "https://www.freecodecamp.org/learn/front-end-development-libraries/" }
+                ],
+                youtube: [
+                    { text: "React full course", link: "https://www.youtube.com/results?search_query=react+full+course" },
+                    { text: "CodeWithHarry React", link: "https://www.youtube.com/results?search_query=codewithharry+react" },
+                    { text: "Apna College React", link: "https://www.youtube.com/results?search_query=apna+college+react" }
+                ],
+                steps: [
+                    "Learn components, props, state, hooks, and routing.",
+                    "Build a portfolio, to-do app, and API project.",
+                    "Connect React frontend with Flask or Node backend."
+                ]
+            },
+            "Machine Learning": {
+                subtitle: "A strong next step for data and AI roles.",
+                courses: [
+                    { text: "Coursera - Machine Learning Specialization", link: "https://www.coursera.org/specializations/machine-learning-introduction" },
+                    { text: "Kaggle micro-courses", link: "https://www.kaggle.com/learn" },
+                    { text: "Google ML Crash Course", link: "https://developers.google.com/machine-learning/crash-course" }
+                ],
+                youtube: [
+                    { text: "Krish Naik Machine Learning", link: "https://www.youtube.com/results?search_query=krish+naik+machine+learning" },
+                    { text: "CampusX Machine Learning", link: "https://www.youtube.com/results?search_query=campusx+machine+learning" },
+                    { text: "Andrew Ng machine learning videos", link: "https://www.youtube.com/results?search_query=andrew+ng+machine+learning" }
+                ],
+                steps: [
+                    "Learn pandas, numpy, data cleaning, and model basics first.",
+                    "Practice regression, classification, and model evaluation.",
+                    "Build 2 end-to-end ML mini projects."
+                ]
+            },
+            "Deep Learning": {
+                subtitle: "Helpful after machine learning basics are strong.",
+                courses: [
+                    { text: "DeepLearning.AI", link: "https://www.deeplearning.ai/courses/" },
+                    { text: "PyTorch tutorials", link: "https://pytorch.org/tutorials/" },
+                    { text: "TensorFlow tutorials", link: "https://www.tensorflow.org/tutorials" }
+                ],
+                youtube: [
+                    { text: "Krish Naik Deep Learning", link: "https://www.youtube.com/results?search_query=krish+naik+deep+learning" },
+                    { text: "CampusX Deep Learning", link: "https://www.youtube.com/results?search_query=campusx+deep+learning" },
+                    { text: "freeCodeCamp Deep Learning", link: "https://www.youtube.com/results?search_query=freecodecamp+deep+learning" }
+                ],
+                steps: [
+                    "Finish ML basics before neural networks.",
+                    "Learn tensors, ANN, CNN basics, and training process.",
+                    "Build one image or text project."
+                ]
+            },
+            "APIs": {
+                subtitle: "Important for backend and full-stack development.",
+                courses: [
+                    { text: "MDN APIs", link: "https://developer.mozilla.org/en-US/docs/Learn/JavaScript/Client-side_web_APIs/Introduction" },
+                    { text: "Postman API fundamentals", link: "https://www.postman.com/api-platform/api-testing/" },
+                    { text: "REST API tutorial", link: "https://restfulapi.net/" }
+                ],
+                youtube: [
+                    { text: "REST API tutorial", link: "https://www.youtube.com/results?search_query=rest+api+tutorial" },
+                    { text: "Flask API tutorial", link: "https://www.youtube.com/results?search_query=flask+api+tutorial" },
+                    { text: "Postman beginner tutorial", link: "https://www.youtube.com/results?search_query=postman+tutorial+for+beginners" }
+                ],
+                steps: [
+                    "Learn GET, POST, PUT, DELETE clearly.",
+                    "Test APIs using Postman.",
+                    "Create one CRUD API project."
+                ]
+            },
+            "Power BI": {
+                subtitle: "Useful for analytics and dashboard work.",
+                courses: [
+                    { text: "Microsoft Power BI learning", link: "https://learn.microsoft.com/en-us/training/powerplatform/power-bi/" },
+                    { text: "Great Learning Power BI", link: "https://www.mygreatlearning.com/academy" },
+                    { text: "Simplilearn Power BI resources", link: "https://www.simplilearn.com/" }
+                ],
+                youtube: [
+                    { text: "Power BI tutorial for beginners", link: "https://www.youtube.com/results?search_query=power+bi+tutorial+for+beginners" },
+                    { text: "Alex The Analyst Power BI", link: "https://www.youtube.com/results?search_query=alex+the+analyst+power+bi" },
+                    { text: "CodeBasics Power BI", link: "https://www.youtube.com/results?search_query=codebasics+power+bi" }
+                ],
+                steps: [
+                    "Learn data loading, cleaning, visuals, and DAX basics.",
+                    "Build one student dashboard and one sales dashboard.",
+                    "Add screenshots to your resume or portfolio."
+                ]
+            }
+        };
+
+        function createLinkItem(item) {
+            return `<div>• <a href="${item.link}" target="_blank" rel="noopener noreferrer">${item.text}</a></div>`;
+        }
+
+        function createTextItem(text) {
+            return `<div>• ${text}</div>`;
+        }
+
+        function escapeHtml(value) {
+            return String(value)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#39;");
+        }
+
+        function normalizeSkillKey(skill) {
+            const map = {
+                "python communication": "Communication",
+                "python communications": "Communication",
+                "communications": "Communication",
+                "communication skills": "Communication",
+                "project": "Projects",
+                "projects": "Projects",
+                "internship": "Internships",
+                "internships": "Internships",
+                "html": "HTML/CSS",
+                "css": "HTML/CSS",
+                "html/css": "HTML/CSS",
+                "ml": "Machine Learning"
+            };
+
+            const lower = String(skill).trim().toLowerCase();
+            if (map[lower]) return map[lower];
+
+            for (const key of Object.keys(resourceData)) {
+                if (lower === key.toLowerCase()) return key;
+            }
+
+            return skill;
+        }
+
+        function openResourceModal(skillName) {
+            const normalized = normalizeSkillKey(skillName);
+            const data = resourceData[normalized] || {
+                subtitle: "Suggested resources for improving this area.",
+                courses: [
+                    { text: `${skillName} beginner search`, link: `https://www.google.com/search?q=${encodeURIComponent(skillName + " beginner course")}` }
+                ],
+                youtube: [
+                    { text: `${skillName} YouTube search`, link: `https://www.youtube.com/results?search_query=${encodeURIComponent(skillName + " tutorial")}` }
+                ],
+                steps: [
+                    `Search beginner resources for ${skillName}.`,
+                    `Practice small tasks regularly.`,
+                    `Use ${skillName} in at least one project.`
+                ]
+            };
+
+            modalTitle.textContent = normalized;
+            modalSubtitle.textContent = data.subtitle;
+            modalCourses.innerHTML = data.courses.map(createLinkItem).join("");
+            modalYoutube.innerHTML = data.youtube.map(createLinkItem).join("");
+            modalSteps.innerHTML = data.steps.map(createTextItem).join("");
+            resourceModal.classList.add("active");
+            document.body.style.overflow = "hidden";
+        }
+
+        function closeResourceModal() {
+            resourceModal.classList.remove("active");
+            document.body.style.overflow = "";
+        }
+
+        closeModalBtn.addEventListener("click", closeResourceModal);
+        resourceModal.addEventListener("click", function (e) {
+            if (e.target === resourceModal) closeResourceModal();
+        });
+
+        document.addEventListener("keydown", function (e) {
+            if (e.key === "Escape") closeResourceModal();
+        });
+
+        function getFormData() {
+            const formData = new FormData(careerForm);
+            const data = Object.fromEntries(formData.entries());
+
+            return {
+                current_stage: data.current_stage,
+                current_course_or_class: data.current_course_or_class,
+                age: parseInt(data.age || 18),
+                gender: data.gender,
+                tenth_percentage: parseFloat(data.tenth_percentage || 0),
+                twelfth_or_diploma_percentage: parseFloat(data.twelfth_or_diploma_percentage || 0),
+
+                math_score: 5,
+                programming_score: parseInt(data.programming_score || 5),
+                communication_score: parseInt(data.communication_score || 5),
+                logical_reasoning_score: parseInt(data.logical_reasoning_score || 5),
+                creativity_score: 5,
+                leadership_score: 5,
+                teamwork_score: 5,
+                problem_solving_score: parseInt(data.problem_solving_score || 5),
+
+                coding_interest: parseInt(data.coding_interest || 5),
+                design_interest: parseInt(data.design_interest || 5),
+                business_interest: 5,
+                healthcare_interest: 1,
+                research_interest: 5,
+                management_interest: parseInt(data.management_interest || 5),
+                finance_interest: 3,
+                education_interest: 3,
+
+                cloud_interest: 5,
+                security_interest: 3,
+                data_interest: 7,
+                graduation_percentage: 0,
+
+                preferred_work_type: data.preferred_work_type,
+                preferred_subroles: data.preferred_subroles,
+                preferred_domain: "IT",
+                personality_type: "Ambivert",
+                certifications_count: parseInt(data.certifications_count || 0),
+                project_count: parseInt(data.project_count || 0),
+                internship_experience: parseInt(data.internship_experience || 0),
+                favorite_subject: data.favorite_subject || "Programming",
+                current_skills: data.current_skills || "Basic Computer Knowledge"
+            };
+        }
+
+        function buildRecommendationChips(skills, projectCount, internshipCount) {
+            let chips = [];
+
+            (skills || []).forEach(skill => {
+                const escapedSkill = escapeHtml(skill);
+                const quotedSkill = String(skill).replace(/'/g, "\\'");
+                chips.push(`
+                    <button type="button" class="recommend-chip" onclick="openResourceModal('${quotedSkill}')">
+                        ${escapedSkill}
+                    </button>
+                `);
+            });
+
+            if (Number(projectCount) === 0) {
+                chips.push(`
+                    <button type="button" class="recommend-chip" onclick="openResourceModal('Projects')">
+                        Projects to Start
+                    </button>
+                `);
+            }
+
+            if (Number(internshipCount) === 0) {
+                chips.push(`
+                    <button type="button" class="recommend-chip" onclick="openResourceModal('Internships')">
+                        Internship Guidance
+                    </button>
+                `);
+            }
+
+            return chips.join("");
+        }
+
+        function buildResultHTML(result, inputData) {
+            const top3HTML = (result.top3 || []).map(item => `
+                <div class="top-item">
+                    <span>${escapeHtml(item.career)}</span>
+                    <strong>${escapeHtml(item.score)}</strong>
+                </div>
+            `).join("");
+
+            const recommendationChips = buildRecommendationChips(
+                result.skills_needed || [],
+                inputData.project_count,
+                inputData.internship_experience
+            );
+
+            const zeroNotes = [];
+            if (Number(inputData.project_count) === 0) {
+                zeroNotes.push("You currently have 0 projects, so project ideas and beginner portfolio guidance are included.");
+            }
+            if (Number(inputData.internship_experience) === 0) {
+                zeroNotes.push("You currently have 0 internships, so internship search and profile-building guidance are included.");
+            }
+
+            return `
+                <div class="result-block">
+                    <h3>Predicted Career</h3>
+                    <div class="career-name">${escapeHtml(result.career || "N/A")}</div>
+                    <div class="confidence">Confidence: ${escapeHtml(result.confidence || "N/A")}</div>
+                </div>
+
+                <div class="result-block">
+                    <h3>Top Matches</h3>
+                    <div class="top-list">
+                        ${top3HTML || "<div class='top-item'><span>No top matches available</span><strong>-</strong></div>"}
+                    </div>
+                </div>
+
+                <div class="result-block">
+                    <h3>Recommendations</h3>
+                    <div class="chip-wrap">
+                        ${recommendationChips || "<span>No recommendations available</span>"}
+                    </div>
+                    <div class="notice">
+                        Click any recommendation to open a small learning window with courses, YouTube resources, and next steps.
+                    </div>
+                    ${zeroNotes.map(note => `<div class="empty-note">${note}</div>`).join("")}
+                </div>
+            `;
+        }
+
+        careerForm.addEventListener("submit", async function (e) {
+            e.preventDefault();
+
+            const inputData = getFormData();
+
+            submitBtn.disabled = true;
+            submitBtn.textContent = "Checking your best fit...";
+            resultArea.innerHTML = `
+                <div class="placeholder-box">
+                    Please wait while the system analyzes your profile and prepares career suggestions.
+                </div>
+            `;
+
+            try {
+                const response = await fetch("/predict", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(inputData)
+                });
+
+                const result = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(result.error || "Something went wrong while getting prediction.");
+                }
+
+                resultArea.innerHTML = buildResultHTML(result, inputData);
+            } catch (error) {
+                resultArea.innerHTML = `
+                    <div class="error-box">
+                        <strong>Error:</strong> ${escapeHtml(error.message)}
+                    </div>
+                `;
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = "Get Career Recommendation";
+            }
+        });
+
+        window.openResourceModal = openResourceModal;
+
+        
+
+    
+
+        
+    </script>
+    <script>
+    const chatbotToggle = document.getElementById("chatbotToggle");
+    const chatbotBox = document.getElementById("chatbotBox");
+    const closeChatbot = document.getElementById("closeChatbot");
+    const chatMessages = document.getElementById("chatMessages");
+    const chatInput = document.getElementById("chatInput");
+    const sendChatBtn = document.getElementById("sendChatBtn");
+
+    chatbotToggle.addEventListener("click", () => {
+        chatbotBox.classList.toggle("active");
+    });
+
+    closeChatbot.addEventListener("click", () => {
+        chatbotBox.classList.remove("active");
+    });
+
+    function addChatMessage(message, type) {
+        const div = document.createElement("div");
+        div.className = type === "user" ? "user-message" : "bot-message";
+        div.innerHTML = message;
+        chatMessages.appendChild(div);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    function addTypingMessage() {
+        const div = document.createElement("div");
+        div.className = "typing-message";
+        div.id = "typingMessage";
+        div.textContent = "Typing...";
+        chatMessages.appendChild(div);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    function removeTypingMessage() {
+        const typing = document.getElementById("typingMessage");
+        if (typing) typing.remove();
+    }
+
+    function getBotReply(userText) {
+        const text = userText.toLowerCase();
+
+        if (text.includes("internship")) {
+            return "To get an internship, first make 1-page resume, create LinkedIn profile, and apply regularly on Internshala, LinkedIn, and Naukri. If you have no experience, show projects and certifications.";
+        }
+
+        if (text.includes("project")) {
+            return "Start with 2 projects: one mini project and one resume-ready project. Example: portfolio website, student management system, weather app, sales dashboard, or career recommendation system.";
+        }
+
+        if (text.includes("python")) {
+            return "For Python, focus on variables, loops, functions, lists, dictionaries, file handling, and project practice. Then move to Flask, pandas, or automation based on your career goal.";
+        }
+
+        if (text.includes("web")) {
+            return "For web development, learn HTML, CSS, JavaScript, responsive design, DOM, APIs, and then React if needed. Build at least 2 frontend projects.";
+        }
+
+        if (text.includes("data")) {
+            return "For data roles, start with Excel, SQL, Python, pandas, data cleaning, visualization, and one dashboard project using Power BI or Tableau.";
+        }
+
+        if (text.includes("skill")) {
+            return "Important skills to improve are programming, communication, logical reasoning, problem solving, and project building. Focus more on the skill that matches your target career.";
+        }
+
+        if (text.includes("career")) {
+            return "A good career path depends on your interest and strengths. If you like coding, try web development, software development, or data roles. If you like visuals, UI/UX can be better.";
+        }
+
+        return "I can help with careers, skills, internships, projects, Python, web development, and data analyst guidance. Ask a more specific question.";
+    }
+
+    function handleChat() {
+        const message = chatInput.value.trim();
+        if (!message) return;
+
+        addChatMessage(message, "user");
+        chatInput.value = "";
+
+        addTypingMessage();
+
+        setTimeout(() => {
+            removeTypingMessage();
+            const reply = getBotReply(message);
+            addChatMessage(reply, "bot");
+        }, 700);
+    }
+
+    sendChatBtn.addEventListener("click", handleChat);
+
+    chatInput.addEventListener("keypress", function (e) {
+        if (e.key === "Enter") {
+            handleChat();
+        }
+    });
+</script>
+</body>
+</html>
